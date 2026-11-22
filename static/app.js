@@ -6,6 +6,10 @@ const state = {
   workout: null,
   charts: {},
   sheetPool: null,
+  runningPlan: null,
+  runningUserPlan: null,
+  runningCompletions: {},
+  runningCurrentWeek: 1,
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -675,6 +679,288 @@ function destroyChart(id) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Running                                                             */
+/* ------------------------------------------------------------------ */
+const RUNNING_COLORS = {
+  "Foundation": "#00BFA6",
+  "Endurance & Threshold Build": "#448AFF",
+  "Peak Specificity": "#9C4DFF",
+  "Taper, Half Marathon & Post-Race 20k Bridge": "#FF5C7A",
+};
+
+function phaseColor(phase) {
+  return RUNNING_COLORS[phase] || "#7c3aed";
+}
+
+function getPhaseForWeek(weekNum) {
+  if (!state.runningPlan) return "";
+  for (const p of state.runningPlan.phases) {
+    if (p.weeks.includes(weekNum)) return p.name;
+  }
+  return "";
+}
+
+function getWeekData(weekNum) {
+  if (!state.runningPlan) return null;
+  return state.runningPlan.weeks.find(w => w.week === weekNum) || null;
+}
+
+function isRunCompleted(weekNum, runNum) {
+  const key = `w${weekNum}_r${runNum}`;
+  return !!state.runningCompletions[key];
+}
+
+function getWeekCompletionCount(weekNum) {
+  const week = getWeekData(weekNum);
+  if (!week) return 0;
+  return week.runs.filter(r => isRunCompleted(weekNum, r.run)).length;
+}
+
+function isWeekFullyCompleted(weekNum) {
+  const week = getWeekData(weekNum);
+  if (!week) return false;
+  const activeRuns = week.runs.filter(r => !r.is_rest || r.distance_km > 0);
+  return activeRuns.every(r => isRunCompleted(weekNum, r.run));
+}
+
+function getPlanCompletionStats() {
+  if (!state.runningPlan) return { total: 0, completed: 0, pct: 0 };
+  let total = 0, completed = 0;
+  for (const week of state.runningPlan.weeks) {
+    for (const run of week.runs) {
+      if (run.is_rest && run.distance_km === 0) continue;
+      total++;
+      if (isRunCompleted(week.week, run.run)) completed++;
+    }
+  }
+  return { total, completed, pct: total ? Math.round((completed / total) * 100) : 0 };
+}
+
+async function loadRunning() {
+  const data = await api("/api/running/plan");
+  state.runningPlan = data.plan;
+  state.runningUserPlan = data.user_plan;
+  state.runningCompletions = data.completions || {};
+  if (data.user_plan) {
+    state.runningCurrentWeek = data.user_plan.current_week;
+  } else {
+    state.runningCurrentWeek = 1;
+  }
+  renderRunning();
+}
+
+async function startRunningPlan() {
+  try {
+    const res = await api("/api/running/start", { method: "POST" });
+    state.runningUserPlan = { id: res.plan_id, current_week: 1 };
+    state.runningCurrentWeek = 1;
+    toast("Running plan started!");
+    renderRunning();
+  } catch (e) {
+    if (e.message.includes("already started")) {
+      toast("Plan already active");
+      await loadRunning();
+    } else {
+      toast(e.message);
+    }
+  }
+}
+
+async function setRunningWeek(week) {
+  try {
+    await api("/api/running/week", {
+      method: "POST",
+      body: JSON.stringify({ week }),
+    });
+    state.runningCurrentWeek = week;
+    if (state.runningUserPlan) state.runningUserPlan.current_week = week;
+    renderRunning();
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+async function toggleRunCompletion(weekNum, runNum) {
+  try {
+    const res = await api("/api/running/complete", {
+      method: "POST",
+      body: JSON.stringify({ week_number: weekNum, run_number: runNum }),
+    });
+    const key = `w${weekNum}_r${runNum}`;
+    if (res.uncompleted) {
+      delete state.runningCompletions[key];
+      toast("Run uncompleted");
+    } else {
+      state.runningCompletions[key] = { completed_at: res.completed_at };
+      toast("Run completed!");
+    }
+    renderRunning();
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+function segmentDescription(seg) {
+  if (seg.type === "rest") return seg.notes || "Rest day";
+  if (seg.type === "strides") {
+    let desc = `${seg.reps} x ${seg.distance_m}m strides`;
+    if (seg.recovery_m) desc += ` + ${seg.recovery_m}m ${seg.recovery_type}`;
+    if (seg.pace) desc += ` @ ${seg.pace}`;
+    return desc;
+  }
+  if (seg.type === "intervals") {
+    let desc = `${seg.reps} x ${seg.distance_km ? seg.distance_km + "km" : seg.distance_m + "m"}`;
+    if (seg.pace) desc += ` @ ${seg.pace}`;
+    if (seg.recovery_m) desc += `, ${seg.recovery_m}m ${seg.recovery_type} recovery`;
+    return desc;
+  }
+  if (seg.type === "race_segment") {
+    let desc = `${seg.notes || ""} @ ${seg.pace}`;
+    return desc.trim();
+  }
+  if (seg.type === "race") {
+    let desc = `${seg.distance_km}km @ ${seg.pace}`;
+    if (seg.notes) desc += ` (${seg.notes})`;
+    return desc;
+  }
+  let desc = `${seg.type === 'warmup' ? 'Warm-up' : seg.type === 'cooldown' ? 'Cool-down' : seg.type === 'tempo' ? 'Tempo' : seg.type === 'fast_finish' ? 'Fast finish' : seg.type === 'easy' ? 'Easy' : 'Steady'} ${seg.distance_km}km`;
+  if (seg.pace) desc += ` @ ${seg.pace}`;
+  return desc;
+}
+
+function renderRunning() {
+  const el = $("#running-content");
+  if (!state.runningPlan) {
+    el.innerHTML = `<div class="empty"><span class="material-symbols-rounded">directions_run</span>Loading running plan...</div>`;
+    return;
+  }
+  if (!state.runningUserPlan) {
+    const plan = state.runningPlan;
+    el.innerHTML = `
+      <div class="running-start-card">
+        <div class="running-start-emoji">🏃</div>
+        <div class="running-start-title">${escapeHtml(plan.plan_name)}</div>
+        <div class="running-start-sub">${plan.total_weeks} weeks to your Half Marathon + 20k Bridge</div>
+        <div class="running-start-phases">${plan.phases.map(p => `<span class="running-phase-tag" style="--phase-color:${phaseColor(p.name)}">${p.name}</span>`).join("")}</div>
+        <button class="btn btn-primary btn-block" id="running-start-btn">Start Running Plan</button>
+      </div>`;
+    el.querySelector("#running-start-btn").addEventListener("click", startRunningPlan);
+    return;
+  }
+
+  const weekNum = state.runningCurrentWeek;
+  const week = getWeekData(weekNum);
+  const phase = getPhaseForWeek(weekNum);
+  const stats = getPlanCompletionStats();
+  const weekCompleted = getWeekCompletionCount(weekNum);
+  const weekTotal = week ? week.runs.filter(r => !(r.is_rest && r.distance_km === 0)).length : 0;
+  const weekFullyDone = isWeekFullyCompleted(weekNum);
+
+  let html = `
+    <div class="running-plan-header" style="--phase-color:${phaseColor(phase)}">
+      <div class="running-plan-phase">${escapeHtml(phase)}</div>
+      <div class="running-plan-week">Week ${weekNum} / ${state.runningPlan.total_weeks}</div>
+      ${week ? `<div class="running-plan-label">${escapeHtml(week.label)}</div>` : ""}
+      ${week && week.notes ? `<div class="running-plan-notes">${escapeHtml(week.notes)}</div>` : ""}
+    </div>
+
+    <div class="running-progress-card">
+      <div class="running-progress-top">
+        <div class="running-progress-label">Plan progress</div>
+        <div class="running-progress-pct">${stats.completed} / ${stats.total} runs · ${stats.pct}%</div>
+      </div>
+      <div class="running-progress-bar"><div class="running-progress-fill" style="width:${stats.pct}%"></div></div>
+      <div class="running-week-status ${weekFullyDone ? 'is-complete' : ''}">
+        <span class="material-symbols-rounded">${weekFullyDone ? 'check_circle' : 'radio_button_unchecked'}</span>
+        Week ${weekNum}: ${weekCompleted} / ${weekTotal} runs done
+      </div>
+    </div>
+
+    <div class="running-week-nav">
+      <button class="running-nav-btn ${weekNum <= 1 ? 'disabled' : ''}" data-week="${weekNum - 1}">
+        <span class="material-symbols-rounded">chevron_left</span> Prev
+      </button>
+      <div class="running-week-dots">`;
+
+  for (let i = 1; i <= state.runningPlan.total_weeks; i++) {
+    const isActive = i === weekNum;
+    const isDone = isWeekFullyCompleted(i);
+    const hasSome = getWeekCompletionCount(i) > 0;
+    let cls = "running-dot";
+    if (isActive) cls += " is-active";
+    if (isDone) cls += " is-done";
+    else if (hasSome) cls += " has-some";
+    html += `<span class="${cls}" data-week="${i}" title="Week ${i}"></span>`;
+  }
+
+  html += `</div>
+      <button class="running-nav-btn ${weekNum >= state.runningPlan.total_weeks ? 'disabled' : ''}" data-week="${weekNum + 1}">
+        Next <span class="material-symbols-rounded">chevron_right</span>
+      </button>
+    </div>`;
+
+  if (week) {
+    html += `<div class="running-runs-list">`;
+    for (const run of week.runs) {
+      const completed = isRunCompleted(weekNum, run.run);
+      const distLabel = run.is_rest ? "Rest" : `${run.distance_km} km`;
+      html += `
+        <div class="running-run-card ${completed ? 'is-complete' : ''} ${run.is_race ? 'is-race' : ''} ${week.is_deload ? 'is-deload' : ''}" style="--run-accent:${phaseColor(phase)}">
+          <div class="running-run-top">
+            <button class="running-run-check ${completed ? 'is-done' : ''}" title="${completed ? 'Mark as not done' : 'Mark as done'}">
+              <span class="material-symbols-rounded">${completed ? 'check' : 'check'}</span>
+            </button>
+            <div class="running-run-info">
+              <div class="running-run-name">${escapeHtml(run.label)}</div>
+              <div class="running-run-distance">${distLabel}</div>
+              ${run.is_race ? `<span class="running-race-badge">🏁 Race</span>` : ""}
+              ${run.is_peak ? `<span class="running-peak-badge">🔥 Peak</span>` : ""}
+            </div>
+          </div>
+          <div class="running-run-segments">`;
+      for (const seg of run.segments) {
+        html += `<div class="running-segment">${escapeHtml(segmentDescription(seg))}</div>`;
+      }
+      html += `</div></div>`;
+    }
+    html += `</div>`;
+
+    html += `
+      <div class="running-stride-info">
+        <div class="running-stride-title">What is a Stride?</div>
+        <div class="running-stride-desc">${escapeHtml(state.runningPlan.stride_info.description)}</div>
+        <div class="running-stride-details">
+          <span>📏 ${state.runningPlan.stride_info.distance_m}m (~${state.runningPlan.stride_info.duration_seconds}s)</span>
+          <span>💪 ${state.runningPlan.stride_info.effort} effort</span>
+          <span>🏃 ${state.runningPlan.stride_info.pace}</span>
+          <span>👣 ${state.runningPlan.stride_info.cadence}</span>
+        </div>
+      </div>`;
+
+    html += `
+      <details class="running-rules">
+        <summary>Weekly Rules</summary>
+        <ul class="running-rules-list">
+          ${state.runningPlan.weekly_rules.map(r => `<li>${escapeHtml(r)}</li>`).join("")}
+        </ul>
+      </details>`;
+  }
+
+  el.innerHTML = html;
+
+  el.querySelectorAll(".running-nav-btn:not(.disabled)").forEach(btn => {
+    btn.addEventListener("click", () => setRunningWeek(parseInt(btn.dataset.week)));
+  });
+  el.querySelectorAll(".running-dot").forEach(dot => {
+    dot.addEventListener("click", () => setRunningWeek(parseInt(dot.dataset.week)));
+  });
+  el.querySelectorAll(".running-run-check").forEach((check, i) => {
+    const run = week.runs[i];
+    check.addEventListener("click", () => toggleRunCompletion(weekNum, run.run));
+  });
+}
+
+/* ------------------------------------------------------------------ */
 /* Bootstrapping                                                       */
 /* ------------------------------------------------------------------ */
 function bindEvents() {
@@ -685,6 +971,7 @@ function bindEvents() {
       if (v === "home") loadHome();
       else if (v === "log") loadLog();
       else if (v === "analytics") loadAnalytics();
+      else if (v === "running") loadRunning();
     });
   });
 

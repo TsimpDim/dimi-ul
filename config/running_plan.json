@@ -1,0 +1,676 @@
+{
+  "plan_name": "Half Marathon + 20k Bridge",
+  "total_weeks": 18,
+  "phases": [
+    {
+      "name": "Foundation",
+      "weeks": [1, 2, 3, 4]
+    },
+    {
+      "name": "Endurance & Threshold Build",
+      "weeks": [5, 6, 7, 8, 9, 10]
+    },
+    {
+      "name": "Peak Specificity",
+      "weeks": [11, 12, 13]
+    },
+    {
+      "name": "Taper, Half Marathon & Post-Race 20k Bridge",
+      "weeks": [14, 15, 16, 17, 18]
+    }
+  ],
+  "stride_info": {
+    "description": "A stride is a controlled, short acceleration—not an all-out sprint",
+    "distance_m": 100,
+    "duration_seconds": "20-24",
+    "effort": "85-90%",
+    "pace": "4:00-4:15/km",
+    "cadence": "185+ spm",
+    "recovery": "Walk 100m (~60-75s) back to starting point",
+    "total_distance_km": 0.8
+  },
+  "weekly_rules": [
+    "No back-to-back running days: Leave at least one non-running day between every run",
+    "Protect Run 1 and Run 3 from heavy leg lifting: Schedule heavy lower-body gym at least 48h before Run 1 or Run 3, or on the day after Run 1. Never lift heavy legs the day before Run 3",
+    "Space out consecutive Long Runs: Leave at least 4-5 days between one week's Run 3 and the next week's Run 3",
+    "Shin prehab 2x/week: At the end of two upper-body gym sessions, do 3x15 bent-knee soleus calf raises and 3x20 wall tibialis raises"
+  ],
+  "weeks": [
+    {
+      "week": 1,
+      "phase": "Foundation",
+      "total_km": 21.0,
+      "label": "Week 1",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 6.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "steady", "distance_km": 4.0, "pace": "6:00-6:25/km" },
+            { "type": "strides", "reps": 4, "distance_m": 100, "recovery_m": 100, "recovery_type": "walk", "total_km": 0.8, "pace": "4:00-4:15/km" },
+            { "type": "steady", "distance_km": 1.2, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 6.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 6.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 9.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 9.0, "pace": "6:00-6:25/km" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "phase": "Foundation",
+      "total_km": 23.0,
+      "label": "Week 2",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 7.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.5, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 4, "distance_km": 1.0, "pace": "5:00-5:05/km", "recovery_m": 200, "recovery_type": "walk/jog", "total_recovery_km": 0.6 },
+            { "type": "cooldown", "distance_km": 0.9, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 6.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 6.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 10.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 10.0, "pace": "6:00-6:25/km" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "phase": "Foundation",
+      "total_km": 26.5,
+      "label": "Week 3",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 7.5,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.8, "pace": "6:00-6:25/km" },
+            { "type": "tempo", "distance_km": 3.8, "duration_min": "~20", "pace": "5:10-5:15/km" },
+            { "type": "cooldown", "distance_km": 1.9, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 7.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 7.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 12.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 12.0, "pace": "6:00-6:25/km", "notes": "Eat a carb breakfast 60-90 min beforehand" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "phase": "Foundation",
+      "total_km": 20.0,
+      "label": "Week 4 — Deload",
+      "is_deload": true,
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 6.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "steady", "distance_km": 4.0, "pace": "6:00-6:25/km" },
+            { "type": "strides", "reps": 4, "distance_m": 100, "recovery_m": 100, "recovery_type": "walk", "total_km": 0.8, "pace": "4:00-4:15/km" },
+            { "type": "steady", "distance_km": 1.2, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 5.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 5.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 9.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 9.0, "pace": "6:00-6:25/km" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 5,
+      "phase": "Endurance & Threshold Build",
+      "total_km": 28.5,
+      "label": "Week 5",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 8.5,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.5, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 5, "distance_km": 1.0, "pace": "4:55-5:00/km", "recovery_m": 200, "recovery_type": "jog", "total_recovery_km": 0.8 },
+            { "type": "cooldown", "distance_km": 1.2, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 7.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 7.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 13.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 13.0, "pace": "6:00-6:25/km" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 6,
+      "phase": "Endurance & Threshold Build",
+      "total_km": 31.0,
+      "label": "Week 6",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 9.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.5, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 3, "distance_km": 2.0, "pace": "4:55-5:00/km", "recovery_m": 250, "recovery_type": "jog", "total_recovery_km": 0.5 },
+            { "type": "cooldown", "distance_km": 1.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 7.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 7.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 15.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 12.0, "pace": "6:00-6:25/km" },
+            { "type": "fast_finish", "distance_km": 3.0, "pace": "5:25-5:35/km", "notes": "Take 1 energy gel at 40 min" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 7,
+      "phase": "Endurance & Threshold Build",
+      "total_km": 33.0,
+      "label": "Week 7",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 9.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.8, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 6, "distance_m": 800, "pace": "4:30-4:35/km", "recovery_m": 200, "recovery_type": "jog", "total_recovery_km": 1.0 },
+            { "type": "cooldown", "distance_km": 1.4, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 8.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 8.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 16.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 12.0, "pace": "6:00-6:25/km" },
+            { "type": "fast_finish", "distance_km": 4.0, "pace": "5:15-5:25/km", "notes": "1 gel every 40 min" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 8,
+      "phase": "Endurance & Threshold Build",
+      "total_km": 24.0,
+      "label": "Week 8 — Deload",
+      "is_deload": true,
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 7.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "steady", "distance_km": 4.8, "pace": "6:00-6:25/km" },
+            { "type": "strides", "reps": 5, "distance_m": 100, "recovery_m": 100, "recovery_type": "walk", "total_km": 1.0, "pace": "4:00-4:15/km" },
+            { "type": "steady", "distance_km": 1.2, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 6.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 6.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 11.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 11.0, "pace": "6:00-6:25/km" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 9,
+      "phase": "Endurance & Threshold Build",
+      "total_km": 36.5,
+      "label": "Week 9",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 10.5,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.25, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 4, "distance_km": 2.0, "pace": "4:50-4:55/km", "recovery_m": 250, "recovery_type": "jog", "total_recovery_km": 0.75 },
+            { "type": "cooldown", "distance_km": 0.5, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 8.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 8.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 18.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 13.0, "pace": "6:00-6:25/km" },
+            { "type": "fast_finish", "distance_km": 5.0, "pace": "5:15-5:25/km", "notes": "2 gels" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 10,
+      "phase": "Endurance & Threshold Build",
+      "total_km": 37.0,
+      "label": "Week 10",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 10.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.5, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 2, "distance_km": 3.5, "pace": "4:55/km", "recovery_m": 300, "recovery_type": "jog", "total_recovery_km": 0.3 },
+            { "type": "cooldown", "distance_km": 1.2, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 8.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 8.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 19.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 13.0, "pace": "6:00-6:25/km" },
+            { "type": "fast_finish", "distance_km": 6.0, "pace": "5:15-5:25/km", "notes": "2 gels" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 11,
+      "phase": "Peak Specificity",
+      "total_km": 39.0,
+      "label": "Week 11",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 11.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.0, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 3, "distance_km": 3.0, "pace": "4:55/km", "recovery_m": 250, "recovery_type": "jog", "total_recovery_km": 0.5 },
+            { "type": "cooldown", "distance_km": 0.5, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 8.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 8.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 20.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 13.0, "pace": "6:00-6:25/km" },
+            { "type": "fast_finish", "distance_km": 7.0, "pace": "5:15-5:25/km", "notes": "2-3 gels" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 12,
+      "phase": "Peak Specificity",
+      "total_km": 25.0,
+      "label": "Week 12 — Deload",
+      "is_deload": true,
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 7.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "steady", "distance_km": 4.8, "pace": "6:00-6:25/km" },
+            { "type": "strides", "reps": 5, "distance_m": 100, "recovery_m": 100, "recovery_type": "walk", "total_km": 1.0, "pace": "4:00-4:15/km" },
+            { "type": "steady", "distance_km": 1.2, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 6.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 6.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 12.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 12.0, "pace": "6:00-6:25/km" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 13,
+      "phase": "Peak Specificity",
+      "total_km": 40.0,
+      "label": "Week 13",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 11.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.2, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 2, "distance_km": 4.0, "pace": "5:00/km", "recovery_m": 300, "recovery_type": "jog", "total_recovery_km": 0.3 },
+            { "type": "cooldown", "distance_km": 1.5, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 8.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 8.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 21.0,
+          "label": "Run 3",
+          "is_peak": true,
+          "segments": [
+            { "type": "steady", "distance_km": 13.0, "pace": "6:00-6:25/km" },
+            { "type": "fast_finish", "distance_km": 8.0, "pace": "5:15-5:25/km", "notes": "Peak long run, 3 gels" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 14,
+      "phase": "Taper, Half Marathon & Post-Race 20k Bridge",
+      "total_km": 26.0,
+      "label": "Week 14 — 2 Weeks Before Half Marathon",
+      "notes": "Cut gym leg sets by 50%",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 8.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.7, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 4, "distance_km": 1.0, "pace": "4:50/km", "recovery_m": 200, "recovery_type": "walk/jog", "total_recovery_km": 0.6 },
+            { "type": "cooldown", "distance_km": 1.7, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 6.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 6.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 12.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 10.0, "pace": "6:00-6:25/km" },
+            { "type": "fast_finish", "distance_km": 2.0, "pace": "5:15-5:25/km" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 15,
+      "phase": "Taper, Half Marathon & Post-Race 20k Bridge",
+      "total_km": 31.9,
+      "label": "Week 15 — Half Marathon Race Week",
+      "notes": "Upper-body gym only",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 6.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "steady", "distance_km": 3.0, "pace": "6:00-6:25/km" },
+            { "type": "tempo", "distance_km": 2.0, "pace": "5:15-5:25/km" },
+            { "type": "cooldown", "distance_km": 1.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 4.8,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 3.0, "pace": "6:00-6:25/km" },
+            { "type": "strides", "reps": 4, "distance_m": 100, "recovery_m": 100, "recovery_type": "walk", "total_km": 0.8, "pace": "4:00-4:15/km" },
+            { "type": "cooldown", "distance_km": 1.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 21.1,
+          "label": "Run 3 — Half Marathon Race",
+          "is_race": true,
+          "segments": [
+            { "type": "race_segment", "distance_km": 5.0, "pace": "5:25/km", "notes": "km 1-5" },
+            { "type": "race_segment", "distance_km": 11.0, "pace": "5:15-5:20/km", "notes": "km 5-16" },
+            { "type": "race_segment", "distance_km": 5.1, "pace": "5:10-5:15/km", "notes": "km 16-21.1, push!" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 16,
+      "phase": "Taper, Half Marathon & Post-Race 20k Bridge",
+      "total_km": 13.0,
+      "label": "Week 16 — Recovery Week After Half Marathon",
+      "notes": "Light upper-body gym only",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 0,
+          "label": "Run 1",
+          "is_rest": true,
+          "segments": [
+            { "type": "rest", "notes": "Full rest (optional 30 min easy swim)" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 5.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "easy", "distance_km": 5.0, "pace": "6:15-6:30/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 8.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "easy", "distance_km": 8.0, "pace": "6:15-6:30/km" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 17,
+      "phase": "Taper, Half Marathon & Post-Race 20k Bridge",
+      "total_km": 27.0,
+      "label": "Week 17 — 20k Sharpening Week",
+      "notes": "Resume normal gym",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 9.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.3, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 3, "distance_km": 2.0, "pace": "4:55-5:00/km", "recovery_m": 200, "recovery_type": "walk/jog", "total_recovery_km": 0.4 },
+            { "type": "cooldown", "distance_km": 1.3, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 6.0,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 6.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 12.0,
+          "label": "Run 3",
+          "segments": [
+            { "type": "steady", "distance_km": 7.0, "pace": "6:00-6:25/km" },
+            { "type": "fast_finish", "distance_km": 5.0, "pace": "5:00/km" }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 18,
+      "phase": "Taper, Half Marathon & Post-Race 20k Bridge",
+      "total_km": 30.8,
+      "label": "Week 18 — 20k / Wings for Life Race Week",
+      "notes": "Cut gym leg sets by 50%",
+      "runs": [
+        {
+          "run": 1,
+          "distance_km": 6.0,
+          "label": "Run 1",
+          "segments": [
+            { "type": "warmup", "distance_km": 1.3, "pace": "6:00-6:25/km" },
+            { "type": "intervals", "reps": 3, "distance_km": 1.0, "pace": "4:55/km", "recovery_m": 200, "recovery_type": "walk/jog", "total_recovery_km": 0.4 },
+            { "type": "cooldown", "distance_km": 1.3, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 2,
+          "distance_km": 4.8,
+          "label": "Run 2",
+          "segments": [
+            { "type": "steady", "distance_km": 3.0, "pace": "6:00-6:25/km" },
+            { "type": "strides", "reps": 4, "distance_m": 100, "recovery_m": 100, "recovery_type": "walk", "total_km": 0.8, "pace": "4:00-4:15/km" },
+            { "type": "cooldown", "distance_km": 1.0, "pace": "6:00-6:25/km" }
+          ]
+        },
+        {
+          "run": 3,
+          "distance_km": 20.0,
+          "label": "Run 3 — 20k / Wings for Life",
+          "is_race": true,
+          "segments": [
+            { "type": "race", "distance_km": 20.0, "pace": "5:00/km", "notes": "Target: 1:40:00" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config", "templates.json")
+RUNNING_PLAN_PATH = os.path.join(BASE_DIR, "config", "running_plan.json")
 DB_PATH = os.path.join(BASE_DIR, "dimi_ul.db")
 
 DEFAULT_VALUE = {"reps": 8, "seconds": 30}
@@ -65,6 +66,10 @@ def load_config():
 
 CONFIG = load_config()
 
+RUNNING_PLAN = None
+with open(RUNNING_PLAN_PATH, "r", encoding="utf-8") as f:
+    RUNNING_PLAN = json.load(f)
+
 app = Flask(__name__)
 
 
@@ -117,6 +122,27 @@ CREATE TABLE IF NOT EXISTS workout_exercises (
     completed INTEGER NOT NULL DEFAULT 0,
     added_from_pool INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (workout_id) REFERENCES workouts(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS running_plans (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    plan_name TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    current_week INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS run_completions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    plan_id INTEGER NOT NULL,
+    week_number INTEGER NOT NULL,
+    run_number INTEGER NOT NULL,
+    completed_at TEXT NOT NULL,
+    actual_distance REAL,
+    actual_duration_seconds INTEGER,
+    notes TEXT,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (plan_id) REFERENCES running_plans(id) ON DELETE CASCADE
 );
 """
 
@@ -773,6 +799,140 @@ def api_analytics():
             "prs": prs,
         }
     )
+
+
+@app.route("/api/running/plan")
+@login_required
+def api_running_plan():
+    user_id = session["user_id"]
+    db = get_db()
+    plan_row = db.execute(
+        "SELECT * FROM running_plans WHERE user_id=?", (user_id,)
+    ).fetchone()
+    completions = db.execute(
+        "SELECT week_number, run_number, completed_at, actual_distance, actual_duration_seconds, notes "
+        "FROM run_completions WHERE user_id=? ORDER BY week_number, run_number",
+        (user_id,),
+    ).fetchall()
+    completion_map = {}
+    for c in completions:
+        key = f"w{c['week_number']}_r{c['run_number']}"
+        completion_map[key] = {
+            "completed_at": c["completed_at"],
+            "actual_distance": c["actual_distance"],
+            "actual_duration_seconds": c["actual_duration_seconds"],
+            "notes": c["notes"],
+        }
+    plan_info = None
+    if plan_row:
+        plan_info = {
+            "id": plan_row["id"],
+            "plan_name": plan_row["plan_name"],
+            "started_at": plan_row["started_at"],
+            "current_week": plan_row["current_week"],
+        }
+    return jsonify({
+        "plan": RUNNING_PLAN,
+        "user_plan": plan_info,
+        "completions": completion_map,
+    })
+
+
+@app.route("/api/running/start", methods=["POST"])
+@login_required
+def api_running_start():
+    user_id = session["user_id"]
+    db = get_db()
+    existing = db.execute(
+        "SELECT id FROM running_plans WHERE user_id=?", (user_id,)
+    ).fetchone()
+    if existing:
+        return jsonify({"error": "Plan already started. Use /api/running/week to update.", "plan_id": existing["id"]}), 409
+    created = now_iso()
+    cur = db.execute(
+        "INSERT INTO running_plans (user_id, plan_name, started_at, current_week) VALUES (?,?,?,?)",
+        (user_id, RUNNING_PLAN["plan_name"], created, 1),
+    )
+    db.commit()
+    return jsonify({"ok": True, "plan_id": cur.lastrowid, "current_week": 1}), 201
+
+
+@app.route("/api/running/week", methods=["POST"])
+@login_required
+def api_running_set_week():
+    user_id = session["user_id"]
+    db = get_db()
+    data = request.get_json(silent=True) or {}
+    week = data.get("week")
+    if week is None or not isinstance(week, int) or week < 1 or week > RUNNING_PLAN["total_weeks"]:
+        return jsonify({"error": f"Invalid week. Must be 1-{RUNNING_PLAN['total_weeks']}."}), 400
+    plan_row = db.execute(
+        "SELECT id FROM running_plans WHERE user_id=?", (user_id,)
+    ).fetchone()
+    if plan_row is None:
+        return jsonify({"error": "No active plan. Start one first."}), 404
+    db.execute(
+        "UPDATE running_plans SET current_week=? WHERE id=?", (week, plan_row["id"])
+    )
+    db.commit()
+    return jsonify({"ok": True, "current_week": week})
+
+
+@app.route("/api/running/complete", methods=["POST"])
+@login_required
+def api_running_complete():
+    user_id = session["user_id"]
+    db = get_db()
+    data = request.get_json(silent=True) or {}
+    week_number = data.get("week_number")
+    run_number = data.get("run_number")
+    if week_number is None or run_number is None:
+        return jsonify({"error": "week_number and run_number are required."}), 400
+    plan_row = db.execute(
+        "SELECT id FROM running_plans WHERE user_id=?", (user_id,)
+    ).fetchone()
+    if plan_row is None:
+        return jsonify({"error": "No active plan. Start one first."}), 404
+    existing = db.execute(
+        "SELECT id FROM run_completions WHERE user_id=? AND plan_id=? AND week_number=? AND run_number=?",
+        (user_id, plan_row["id"], week_number, run_number),
+    ).fetchone()
+    if existing:
+        db.execute(
+            "DELETE FROM run_completions WHERE id=?", (existing["id"],)
+        )
+        db.commit()
+        return jsonify({"ok": True, "uncompleted": True, "week_number": week_number, "run_number": run_number})
+    completed = now_iso()
+    db.execute(
+        "INSERT INTO run_completions (user_id, plan_id, week_number, run_number, completed_at, actual_distance, actual_duration_seconds, notes) VALUES (?,?,?,?,?,?,?,?)",
+        (user_id, plan_row["id"], week_number, run_number, completed, data.get("actual_distance"), data.get("actual_duration_seconds"), data.get("notes")),
+    )
+    db.commit()
+    return jsonify({"ok": True, "completed": True, "week_number": week_number, "run_number": run_number, "completed_at": completed})
+
+
+@app.route("/api/running/history")
+@login_required
+def api_running_history():
+    user_id = session["user_id"]
+    db = get_db()
+    rows = db.execute(
+        "SELECT week_number, run_number, completed_at, actual_distance, actual_duration_seconds, notes "
+        "FROM run_completions WHERE user_id=? ORDER BY completed_at DESC",
+        (user_id,),
+    ).fetchall()
+    return jsonify([
+        {
+            "week_number": r["week_number"],
+            "run_number": r["run_number"],
+            "completed_at": r["completed_at"],
+            "actual_distance": r["actual_distance"],
+            "actual_duration_seconds": r["actual_duration_seconds"],
+            "notes": r["notes"],
+        }
+        for r in rows
+    ])
 
 
 init_db()
