@@ -6,7 +6,7 @@ A mobile-first workout logger for an Upper/Lower training split. Built with Flas
 
 - Username/password auth (register + login, no email confirmation).
 - Start a workout from a template (Upper A, Upper B, Lower A, Lower B).
-- Add extra exercises from two configurable pools (Exercise Pool, Functional).
+- Add or swap any exercise from the full catalog (templates + pools).
 - Auto-save: every change to sets, reps, weight, or completion is saved instantly.
 - Weight and reps are remembered per exercise name and pre-filled on the next workout.
 - Complete history log of past workouts with full exercise detail.

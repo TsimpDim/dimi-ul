@@ -275,6 +275,46 @@ def find_pool(pool_id):
     return None
 
 
+def all_exercises():
+    """Flat, de-duplicated list of every exercise available across templates and pools."""
+    exercises = []
+    seen = set()
+    for t in CONFIG["templates"]:
+        for ex in t["exercises"]:
+            if ex["name"] in seen:
+                continue
+            seen.add(ex["name"])
+            exercises.append({
+                "name": ex["name"],
+                "metric": ex["metric"],
+                "block": ex.get("block"),
+                "notes": ex.get("notes"),
+                "sets_reps": ex.get("sets_reps"),
+                "group": t["name"],
+            })
+    for p in CONFIG["pools"]:
+        for ex in p["exercises"]:
+            if ex["name"] in seen:
+                continue
+            seen.add(ex["name"])
+            exercises.append({
+                "name": ex["name"],
+                "metric": ex["metric"],
+                "block": None,
+                "notes": None,
+                "sets_reps": None,
+                "group": p["name"],
+            })
+    return exercises
+
+
+def find_exercise(name):
+    for ex in all_exercises():
+        if ex["name"] == name:
+            return ex
+    return None
+
+
 def get_memory(db, user_id, exercise_name):
     row = db.execute(
         "SELECT last_weight, last_reps FROM exercise_memory WHERE user_id=? AND exercise_name=?",
@@ -427,6 +467,12 @@ def api_config():
     return jsonify(CONFIG)
 
 
+@app.route("/api/exercises")
+@login_required
+def api_exercises():
+    return jsonify({"exercises": all_exercises()})
+
+
 @app.route("/api/workouts/active")
 @login_required
 def api_active():
@@ -554,14 +600,10 @@ def api_add_exercise(wid):
         return jsonify({"error": "Workout is already finished."}), 400
 
     data = request.get_json(silent=True) or {}
-    pool_id = data.get("pool_id")
     exercise_name = (data.get("exercise_name") or "").strip()
-    pool = find_pool(pool_id)
-    if pool is None:
-        return jsonify({"error": "Unknown pool."}), 400
-    target = next((e for e in pool["exercises"] if e["name"] == exercise_name), None)
+    target = find_exercise(exercise_name)
     if target is None:
-        return jsonify({"error": "Exercise not in this pool."}), 400
+        return jsonify({"error": "Unknown exercise."}), 400
 
     max_pos = db.execute(
         "SELECT COALESCE(MAX(position), -1) AS m FROM workout_exercises WHERE workout_id=?",
@@ -570,15 +612,55 @@ def api_add_exercise(wid):
     mem = get_memory(db, user_id, exercise_name)
     reps = mem["last_reps"] if mem and mem["last_reps"] is not None else DEFAULT_VALUE[target["metric"]]
     weight = mem["last_weight"] if mem else None
+    block = target.get("block") or target["group"]
     cur = db.execute(
-        "INSERT INTO workout_exercises (workout_id, exercise_name, block, metric, position, sets, reps, weight, added_from_pool) VALUES (?,?,?,?,?,?,?,?,1)",
-        (wid, exercise_name, pool["name"], target["metric"], max_pos + 1, 3, reps, weight),
+        "INSERT INTO workout_exercises (workout_id, exercise_name, block, metric, notes, sets_reps, position, sets, reps, weight, added_from_pool) VALUES (?,?,?,?,?,?,?,?,?,?,1)",
+        (wid, exercise_name, block, target["metric"], target.get("notes"), target.get("sets_reps"), max_pos + 1, 3, reps, weight),
     )
     db.commit()
     new_row = db.execute(
         "SELECT * FROM workout_exercises WHERE id=?", (cur.lastrowid,)
     ).fetchone()
     return jsonify(exercise_dict(new_row)), 201
+
+
+@app.route("/api/workouts/<int:wid>/exercises/<int:eid>/swap", methods=["POST"])
+@login_required
+def api_swap_exercise(wid, eid):
+    db = get_db()
+    user_id = session["user_id"]
+    wrow = db.execute(
+        "SELECT * FROM workouts WHERE id=? AND user_id=?", (wid, user_id)
+    ).fetchone()
+    if wrow is None:
+        return jsonify({"error": "Not found."}), 404
+    if wrow["completed_at"] is not None:
+        return jsonify({"error": "Workout is already finished."}), 400
+    row = db.execute(
+        "SELECT * FROM workout_exercises WHERE id=? AND workout_id=?", (eid, wid)
+    ).fetchone()
+    if row is None:
+        return jsonify({"error": "Not found."}), 404
+
+    data = request.get_json(silent=True) or {}
+    exercise_name = (data.get("exercise_name") or "").strip()
+    target = find_exercise(exercise_name)
+    if target is None:
+        return jsonify({"error": "Unknown exercise."}), 400
+
+    mem = get_memory(db, user_id, exercise_name)
+    reps = mem["last_reps"] if mem and mem["last_reps"] is not None else DEFAULT_VALUE[target["metric"]]
+    weight = mem["last_weight"] if mem else None
+
+    db.execute(
+        "UPDATE workout_exercises SET exercise_name=?, metric=?, notes=?, sets_reps=?, sets=?, reps=?, weight=?, completed=0 WHERE id=?",
+        (exercise_name, target["metric"], target.get("notes"), target.get("sets_reps"), 3, reps, weight, eid),
+    )
+    db.commit()
+    new_row = db.execute(
+        "SELECT * FROM workout_exercises WHERE id=?", (eid,)
+    ).fetchone()
+    return jsonify(exercise_dict(new_row))
 
 
 @app.route("/api/workouts/<int:wid>/exercises/<int:eid>", methods=["DELETE"])

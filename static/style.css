@@ -226,6 +226,13 @@ a { color: var(--primary); text-decoration: none; font-weight: 600; }
   margin-bottom: 5px;
   letter-spacing: 0.3px;
 }
+.exercise-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.exercise-swap,
 .exercise-remove {
   border: none;
   background: var(--danger-soft);
@@ -235,6 +242,11 @@ a { color: var(--primary); text-decoration: none; font-weight: 600; }
   cursor: pointer;
   flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
+}
+.exercise-swap {
+  background: var(--accent-soft);
+  color: var(--accent);
+  width: 30px; height: 30px;
 }
 
 .exercise-inputs {
@@ -384,6 +396,45 @@ input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; marg
 }
 .sheet-tab.is-active { background: var(--primary); color: #fff; }
 .sheet-body { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.sheet-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #faf7f3;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.sheet-search:focus-within { border-color: var(--accent); background: #fff; }
+.sheet-search .material-symbols-rounded { font-size: 20px; color: var(--muted); }
+.sheet-search-input {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  width: 100%;
+  color: var(--ink);
+  outline: none;
+}
+.sheet-search-input::placeholder { color: var(--muted); font-weight: 500; }
+.sheet-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 24px 12px;
+  font-size: 14px;
+}
+.sheet-group {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  padding: 0 2px;
+  margin-top: 8px;
+}
+.sheet-group:first-child { margin-top: 0; }
 .sheet-item {
   display: flex;
   align-items: center;

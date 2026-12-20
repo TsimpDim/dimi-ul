@@ -5,7 +5,9 @@ const state = {
   currentView: "home",
   workout: null,
   charts: {},
-  sheetPool: null,
+  catalog: null,
+  sheetMode: "add",
+  swapId: null,
   runningPlan: null,
   runningUserPlan: null,
   runningCompletions: {},
@@ -220,7 +222,10 @@ function buildExerciseCard(ex) {
         <div class="exercise-name">${escapeHtml(ex.name)}${escapeHtml(hint)}</div>
         ${ex.notes ? `<div class="exercise-notes">${escapeHtml(ex.notes)}</div>` : ""}
       </div>
-      ${ex.added_from_pool ? `<button class="exercise-remove" title="Remove"><span class="material-symbols-rounded">delete</span></button>` : ""}
+      <div class="exercise-actions">
+        <button class="exercise-swap" title="Swap exercise"><span class="material-symbols-rounded">swap_horiz</span></button>
+        ${ex.added_from_pool ? `<button class="exercise-remove" title="Remove"><span class="material-symbols-rounded">delete</span></button>` : ""}
+      </div>
     </div>
     <div class="exercise-inputs">
       <label class="input-group">
@@ -240,6 +245,8 @@ function buildExerciseCard(ex) {
   card.querySelector(".exercise-check").addEventListener("click", () => {
     saveField(ex.id, { completed: !ex.completed });
   });
+
+  card.querySelector(".exercise-swap").addEventListener("click", () => openSheetForSwap(ex.id));
 
   card.querySelectorAll("input").forEach((inp) => {
     const field = inp.dataset.field;
@@ -328,60 +335,105 @@ async function removeExercise(exId) {
   }
 }
 
-/* Add-exercise bottom sheet */
-function openSheet() {
+/* Add / swap exercise bottom sheet */
+async function openSheetForAdd() {
+  state.sheetMode = "add";
+  state.swapId = null;
+  await openSheet();
+}
+
+async function openSheetForSwap(exId) {
+  state.sheetMode = "swap";
+  state.swapId = exId;
+  await openSheet();
+}
+
+async function openSheet() {
   const sheet = $("#sheet");
-  state.sheetPool = state.config.pools[0]?.id || null;
-  renderSheetTabs();
-  renderSheetBody();
+  $("#sheet-title").textContent = state.sheetMode === "swap" ? "Swap exercise" : "Add exercise";
   sheet.hidden = false;
+  const search = $("#sheet-search");
+  search.value = "";
+  search.focus();
+  if (!state.catalog) {
+    state.catalog = (await api("/api/exercises")).exercises;
+  }
+  renderSheetBody();
 }
 
 function closeSheet() {
   $("#sheet").hidden = true;
 }
 
-function renderSheetTabs() {
-  const tabs = $("#sheet-tabs");
-  tabs.innerHTML = "";
-  state.config.pools.forEach((p) => {
-    const b = document.createElement("button");
-    b.className = "sheet-tab" + (p.id === state.sheetPool ? " is-active" : "");
-    b.textContent = p.name;
-    b.addEventListener("click", () => {
-      state.sheetPool = p.id;
-      renderSheetTabs();
-      renderSheetBody();
-    });
-    tabs.appendChild(b);
-  });
-}
-
 function renderSheetBody() {
   const body = $("#sheet-body");
   body.innerHTML = "";
-  const pool = state.config.pools.find((p) => p.id === state.sheetPool);
-  if (!pool) return;
-  pool.exercises.forEach((ex) => {
-    const b = document.createElement("button");
-    b.className = "sheet-item";
-    b.innerHTML = `<span>${escapeHtml(ex.name)}</span><span class="material-symbols-rounded">add_circle</span>`;
-    b.addEventListener("click", () => addExercise(pool.id, ex.name));
-    body.appendChild(b);
+  if (!state.catalog) return;
+
+  const query = ($("#sheet-search").value || "").trim().toLowerCase();
+  const catalog = query
+    ? state.catalog.filter((ex) => ex.name.toLowerCase().includes(query))
+    : state.catalog;
+
+  if (!catalog.length) {
+    const empty = document.createElement("div");
+    empty.className = "sheet-empty";
+    empty.textContent = "No exercises match your search.";
+    body.appendChild(empty);
+    return;
+  }
+
+  const groups = {};
+  catalog.forEach((ex) => {
+    (groups[ex.group] = groups[ex.group] || []).push(ex);
+  });
+
+  Object.keys(groups).forEach((group) => {
+    const header = document.createElement("div");
+    header.className = "sheet-group";
+    header.textContent = group;
+    body.appendChild(header);
+
+    groups[group].forEach((ex) => {
+      const b = document.createElement("button");
+      b.className = "sheet-item";
+      b.innerHTML = `<span>${escapeHtml(ex.name)}</span><span class="material-symbols-rounded">${state.sheetMode === "swap" ? "swap_horiz" : "add_circle"}</span>`;
+      b.addEventListener("click", () => {
+        if (state.sheetMode === "swap") swapExercise(state.swapId, ex.name);
+        else addExercise(ex.name);
+      });
+      body.appendChild(b);
+    });
   });
 }
 
-async function addExercise(poolId, name) {
+async function addExercise(name) {
   try {
     const ex = await api(`/api/workouts/${state.workout.id}/exercises`, {
       method: "POST",
-      body: JSON.stringify({ pool_id: poolId, exercise_name: name }),
+      body: JSON.stringify({ exercise_name: name }),
     });
     state.workout.exercises.push(ex);
     state.workout.total = state.workout.exercises.length;
     closeSheet();
     renderExercises();
     toast(`${name} added`);
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+async function swapExercise(exId, name) {
+  try {
+    const ex = await api(`/api/workouts/${state.workout.id}/exercises/${exId}/swap`, {
+      method: "POST",
+      body: JSON.stringify({ exercise_name: name }),
+    });
+    const idx = state.workout.exercises.findIndex((e) => e.id === exId);
+    if (idx !== -1) state.workout.exercises[idx] = ex;
+    closeSheet();
+    renderExercises();
+    toast(`Swapped to ${name}`);
   } catch (e) {
     toast(e.message);
   }
@@ -975,9 +1027,10 @@ function bindEvents() {
     });
   });
 
-  $("#add-exercise-btn").addEventListener("click", openSheet);
+  $("#add-exercise-btn").addEventListener("click", openSheetForAdd);
   $("#finish-btn").addEventListener("click", finishWorkout);
   $("#discard-btn").addEventListener("click", discardWorkout);
+  $("#sheet-search").addEventListener("input", renderSheetBody);
   $("#sheet").addEventListener("click", (e) => {
     if (e.target.id === "sheet") closeSheet();
   });
