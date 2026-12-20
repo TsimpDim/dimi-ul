@@ -85,6 +85,7 @@ def get_secret_key():
 
 
 app.secret_key = get_secret_key()
+app.permanent_session_lifetime = timedelta(days=30)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -447,7 +448,9 @@ def login():
         user = db.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
         if user is None or not check_password_hash(user["password_hash"], password):
             return render_template("login.html", error="Invalid username or password.", username=username)
+        session.clear()
         session["user_id"] = user["id"]
+        session.permanent = bool(request.form.get("remember"))
         return redirect(url_for("index"))
     return render_template("login.html", error=None, username="")
 
